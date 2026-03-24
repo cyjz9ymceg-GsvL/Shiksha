@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<!--
+  Shiksha — Login / Register Page (login.html)
+  Uses localStorage to store user accounts and session.
+  No server needed — fully client-side demo auth.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login / Register — Shiksha</title>
+  <script src="script.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #4f46e5;
+      --primary-d: #3730a3;
+      --accent: #f59e0b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --radius: 12px;
+      --error: #ef4444;
+      --success: #22c55e;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: var(--text); background: var(--bg); line-height: 1.6;
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+
+    /* ── Navbar ─────────────────────────────────────────── */
+    nav {
+      background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.08);
+      padding: 0 24px; display: flex; align-items: center;
+      justify-content: space-between; height: 64px;
+    }
+    .nav-logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); text-decoration: none; }
+    .nav-logo span { color: var(--accent); }
+    .nav-back { color: var(--muted); font-size: .95rem; text-decoration: none; }
+    .nav-back:hover { color: var(--primary); }
+
+    /* ── Auth Layout ─────────────────────────────────────── */
+    .auth-wrapper {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 40px 24px;
+    }
+    .auth-card {
+      background: var(--card); border-radius: 16px;
+      box-shadow: 0 8px 40px rgba(79,70,229,.15);
+      width: 100%; max-width: 440px; overflow: hidden;
+    }
+
+    /* Tab switcher (Login / Register) */
+    .tab-bar {
+      display: flex;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .tab-btn {
+      flex: 1; padding: 18px; text-align: center;
+      font-weight: 700; font-size: 1rem; cursor: pointer;
+      color: var(--muted); background: none; border: none;
+      transition: color .2s;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary);
+      margin-bottom: -2px;
+    }
+
+    /* Form panels */
+    .form-panel { padding: 32px; display: none; }
+    .form-panel.active { display: block; }
+
+    .form-title {
+      font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;
+    }
+    .form-subtitle { color: var(--muted); font-size: .9rem; margin-bottom: 24px; }
+
+    /* Form fields */
+    .field { margin-bottom: 20px; }
+    .field label {
+      display: block; font-weight: 600; font-size: .9rem;
+      margin-bottom: 6px; color: var(--text);
+    }
+    .field input {
+      width: 100%; padding: 12px 16px;
+      border: 2px solid #e2e8f0; border-radius: 10px;
+      font-size: 1rem; font-family: inherit; color: var(--text);
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79,70,229,.1);
+    }
+    .field input.error { border-color: var(--error); }
+
+    /* Strength bar (register) */
+    .strength-bar { height: 4px; border-radius: 4px; background: #e2e8f0; margin-top: 6px; overflow: hidden; }
+    .strength-fill { height: 100%; width: 0; border-radius: 4px; transition: width .3s, background .3s; }
+
+    /* Messages */
+    .msg {
+      padding: 12px 16px; border-radius: 8px;
+      font-size: .9rem; margin-bottom: 16px; display: none;
+    }
+    .msg.error { background: #fee2e2; color: #b91c1c; }
+    .msg.success { background: #dcfce7; color: #166534; }
+    .msg.show { display: block; }
+
+    /* Submit button */
+    .submit-btn {
+      width: 100%; padding: 14px;
+      background: var(--primary); color: #fff;
+      border: none; border-radius: 10px;
+      font-size: 1.05rem; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+      transition: background .2s, transform .15s;
+    }
+    .submit-btn:hover { background: var(--primary-d); transform: translateY(-1px); }
+    .submit-btn:active { transform: translateY(0); }
+
+    /* Divider */
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 20px 0; color: var(--muted); font-size: .85rem;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: #e2e8f0;
+    }
+
+    /* Social hint */
+    .social-hint {
+      text-align: center; font-size: .85rem; color: var(--muted);
+    }
+    .social-hint a { color: var(--primary); font-weight: 600; }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    footer {
+      background: #1e293b; color: #94a3b8;
+      text-align: center; padding: 20px; font-size: .85rem;
+    }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════ NAVBAR ═══════════════ -->
+  <nav>
+    <a class="nav-logo" href="index.html">Shik<span>sha</span></a>
+    <a class="nav-back" href="index.html">← Back to Home</a>
+  </nav>
+
+  <!-- ═══════════════ AUTH CARD ═══════════════ -->
+  <div class="auth-wrapper">
+    <div class="auth-card">
+
+      <!-- Tabs -->
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">🔐 Login</button>
+        <button class="tab-btn" id="tab-register" onclick="switchTab('register')">✍️ Register</button>
+      </div>
+
+      <!-- ── LOGIN PANEL ── -->
+      <div class="form-panel active" id="panel-login">
+        <h2 class="form-title">Welcome Back!</h2>
+        <p class="form-subtitle">Sign in to access your purchased notes.</p>
+
+        <!-- Error / success messages -->
+        <div class="msg error" id="login-error"></div>
+        <div class="msg success" id="login-success"></div>
+
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="field">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" placeholder="Enter your password" required />
+          </div>
+          <button type="submit" class="submit-btn">Login →</button>
+        </form>
+
+        <div class="divider">or</div>
+        <p class="social-hint">Don't have an account? <a href="#" onclick="switchTab('register')">Register here</a></p>
+      </div>
+
+      <!-- ── REGISTER PANEL ── -->
+      <div class="form-panel" id="panel-register">
+        <h2 class="form-title">Create Account</h2>
+        <p class="form-subtitle">Join Shiksha and start learning today — it's free!</p>
+
+        <div class="msg error" id="reg-error"></div>
+        <div class="msg success" id="reg-success"></div>
+
+        <form id="register-form" onsubmit="handleRegister(event)">
+          <div class="field">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" placeholder="Your full name" required />
+          </div>
+          <div class="field">
+            <label for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="reg-password">Create Password</label>
+            <input type="password" id="reg-password" placeholder="Min 6 characters"
+                   oninput="checkStrength(this.value)" required />
+            <!-- Visual password-strength indicator -->
+            <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+          </div>
+          <div class="field">
+            <label for="reg-confirm">Confirm Password</label>
+            <input type="password" id="reg-confirm" placeholder="Re-enter password" required />
+          </div>
+          <button type="submit" class="submit-btn">Create Account →</button>
+        </form>
+
+        <div class="divider">or</div>
+        <p class="social-hint">Already have an account? <a href="#" onclick="switchTab('login')">Login here</a></p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <footer>
+    © 2024 Shiksha · <a href="index.html">Home</a> · <a href="about.html">About</a>
+  </footer>
+
+  <!-- ═══════════════ SCRIPTS ═══════════════ -->
+  <script>
+    // Redirect if already logged in
+    if (getUser()) {
+      window.location.href = 'notes.html';
+    }
+
+    /* ── Tab Switching ──────────────────────────────── */
+    function switchTab(tab) {
+      // Hide all panels
+      document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+      document.getElementById('panel-' + tab).classList.add('active');
+      document.getElementById('tab-' + tab).classList.add('active');
+    }
+
+    /* ── Password Strength ──────────────────────────── */
+    function checkStrength(password) {
+      const fill = document.getElementById('strength-fill');
+      let score = 0;
+      if (password.length >= 6) score++;
+      if (password.length >= 10) score++;
+      if (/[A-Z]/.test(password)) score++;
+      if (/[0-9]/.test(password)) score++;
+      if (/[^A-Za-z0-9]/.test(password)) score++;
+
+      const pct = (score / 5) * 100;
+      const colors = ['', '#ef4444', '#f59e0b', '#f59e0b', '#22c55e', '#22c55e'];
+      fill.style.width = pct + '%';
+      fill.style.background = colors[score] || '#e2e8f0';
+    }
+
+    /* ── Show Message Helper ────────────────────────── */
+    function showMsg(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'msg ' + type + ' show';
+    }
+    function hideMsg(id) {
+      document.getElementById(id).className = 'msg';
+    }
+
+    /* ── Login Handler ──────────────────────────────── */
+    function handleLogin(e) {
+      e.preventDefault();
+      hideMsg('login-error'); hideMsg('login-success');
+
+      const email    = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+
+      // Load all registered accounts from localStorage
+      const accounts = JSON.parse(localStorage.getItem('shiksha_accounts') || '{}');
+
+      if (!accounts[email]) {
+        showMsg('login-error', '❌ No account found with this email. Please register.', 'error');
+        return;
+      }
+      if (accounts[email].password !== password) {
+        showMsg('login-error', '❌ Incorrect password. Please try again.', 'error');
+        return;
+      }
+
+      // Save session
+      setUser({ name: accounts[email].name, email });
+      showMsg('login-success', '✅ Login successful! Redirecting...', 'success');
+
+      // Redirect to notes page after short delay
+      setTimeout(() => { window.location.href = 'notes.html'; }, 1000);
+    }
+
+    /* ── Register Handler ───────────────────────────── */
+    function handleRegister(e) {
+      e.preventDefault();
+      hideMsg('reg-error'); hideMsg('reg-success');
+
+      const name     = document.getElementById('reg-name').value.trim();
+      const email    = document.getElementById('reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+      const confirm  = document.getElementById('reg-confirm').value;
+
+      // Validation
+      if (name.length < 2) {
+        showMsg('reg-error', '❌ Name must be at least 2 characters.', 'error'); return;
+      }
+      if (password.length < 6) {
+        showMsg('reg-error', '❌ Password must be at least 6 characters.', 'error'); return;
+      }
+      if (password !== confirm) {
+        showMsg('reg-error', '❌ Passwords do not match.', 'error'); return;
+      }
+
+      // Check if email already exists
+      const accounts = JSON.parse(localStorage.getItem('shiksha_accounts') || '{}');
+      if (accounts[email]) {
+        showMsg('reg-error', '❌ An account with this email already exists. Please login.', 'error');
+        return;
+      }
+
+      // Save new account
+      accounts[email] = { name, password };
+      localStorage.setItem('shiksha_accounts', JSON.stringify(accounts));
+
+      // Auto-login after registration
+      setUser({ name, email });
+      showMsg('reg-success', '✅ Account created! Redirecting to notes...', 'success');
+      setTimeout(() => { window.location.href = 'notes.html'; }, 1200);
+    }
+  </script>
+</body>
+</html>

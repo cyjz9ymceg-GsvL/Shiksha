@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<!--
+  Shiksha — View Notes Page (view.html)
+  Protected page: content is blurred until user has purchased the note.
+  Anti-piracy: right-click disabled, text selection disabled, username watermark.
+  Note ID is passed as URL param: view.html?id=math-10
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>View Notes — Shiksha</title>
+  <script src="script.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #4f46e5;
+      --primary-d: #3730a3;
+      --accent: #f59e0b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(79,70,229,.12);
+    }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text); background: var(--bg); line-height: 1.6; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ── Navbar ─────────────────────────────────────────── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.08);
+      padding: 0 24px; display: flex; align-items: center;
+      justify-content: space-between; height: 64px;
+    }
+    .nav-logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; align-items: center; gap: 8px; list-style: none; }
+    .nav-links a { padding: 8px 14px; border-radius: 8px; font-weight: 500; font-size: .95rem; transition: background .2s; }
+    .nav-links a:hover { background: #ede9fe; color: var(--primary); }
+    .nav-links a.btn { background: var(--primary); color: #fff; }
+    #nav-user { font-size: .85rem; color: var(--muted); padding: 0 8px; }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 6px; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--text); border-radius: 2px; }
+
+    /* ── Page Layout ─────────────────────────────────────── */
+    .view-layout {
+      max-width: 900px; margin: 0 auto; padding: 32px 24px 64px;
+      display: grid; grid-template-columns: 1fr 280px; gap: 32px;
+      align-items: flex-start;
+    }
+
+    /* ── Sidebar ─────────────────────────────────────────── */
+    .sidebar { position: sticky; top: 96px; }
+    .sidebar-card {
+      background: var(--card); border-radius: 16px;
+      box-shadow: var(--shadow); padding: 24px; margin-bottom: 16px;
+    }
+    .sidebar-card h4 { font-size: .95rem; font-weight: 700; margin-bottom: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+    .sidebar-card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 12px; }
+    .sidebar-card p { font-size: .85rem; color: var(--muted); margin-bottom: 16px; }
+    .back-btn {
+      display: block; width: 100%; padding: 10px;
+      text-align: center; background: #ede9fe; color: var(--primary);
+      border-radius: 8px; font-weight: 600; font-size: .9rem;
+      transition: background .2s;
+    }
+    .back-btn:hover { background: #ddd6fe; }
+
+    /* Anti-piracy notice */
+    .anti-piracy {
+      background: #fef3c7; border: 2px solid #fcd34d;
+      border-radius: 12px; padding: 16px;
+      font-size: .8rem; color: #92400e; line-height: 1.6;
+    }
+    .anti-piracy strong { display: block; margin-bottom: 6px; }
+
+    /* ── Notes Content Area ──────────────────────────────── */
+    .content-card {
+      background: var(--card); border-radius: 16px;
+      box-shadow: var(--shadow); overflow: hidden; position: relative;
+    }
+
+    /* Content header bar */
+    .content-header {
+      background: linear-gradient(135deg, var(--primary), #7c3aed);
+      padding: 24px 32px; color: #fff;
+    }
+    .content-header .badge {
+      display: inline-block; background: rgba(255,255,255,.2);
+      padding: 4px 12px; border-radius: 999px; font-size: .8rem; margin-bottom: 8px;
+    }
+    .content-header h1 { font-size: 1.5rem; font-weight: 800; }
+
+    /* Actual notes body */
+    .notes-body {
+      padding: 32px;
+      /* Text selection will be disabled via JS */
+    }
+    .notes-body h2 { font-size: 1.4rem; font-weight: 800; margin: 24px 0 12px; color: var(--primary); }
+    .notes-body h3 { font-size: 1.1rem; font-weight: 700; margin: 20px 0 10px; }
+    .notes-body p { margin-bottom: 14px; line-height: 1.8; color: #334155; }
+    .notes-body ul, .notes-body ol { margin: 0 0 14px 24px; }
+    .notes-body li { margin-bottom: 6px; line-height: 1.7; }
+    .notes-body table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    .notes-body th { background: var(--primary); color: #fff; padding: 10px; font-size: .9rem; }
+    .notes-body td { padding: 10px; border: 1px solid #e2e8f0; font-size: .9rem; }
+    .notes-body tr:nth-child(even) td { background: #f8fafc; }
+    .notes-body pre { background: #1e293b; color: #e2e8f0; padding: 20px; border-radius: 8px; overflow-x: auto; font-size: .85rem; }
+    .notes-body strong { color: var(--primary); }
+
+    /* ── Blur overlay (shown when not purchased) ─────────── */
+    .blur-overlay {
+      position: absolute;
+      /* Blur starts after first 200px of content */
+      top: 200px; left: 0; right: 0; bottom: 0;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: rgba(248,250,252,.6);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 10; padding: 32px; text-align: center;
+    }
+    .blur-overlay.hidden { display: none; }
+    .lock-icon { font-size: 3rem; margin-bottom: 16px; }
+    .blur-overlay h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 10px; }
+    .blur-overlay p { color: var(--muted); margin-bottom: 24px; max-width: 360px; }
+    .unlock-btn {
+      padding: 14px 32px; background: var(--primary); color: #fff;
+      border: none; border-radius: 10px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: background .2s, transform .15s;
+    }
+    .unlock-btn:hover { background: var(--primary-d); transform: translateY(-2px); }
+
+    /* Watermark */
+    .watermark {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) rotate(-35deg);
+      font-size: 1.2rem; font-weight: 700;
+      color: rgba(79,70,229,.12);
+      white-space: nowrap; pointer-events: none;
+      z-index: 9999; user-select: none;
+      /* Repeated across the page via multiple elements */
+    }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    footer { background: #1e293b; color: #94a3b8; padding: 24px; text-align: center; font-size: .85rem; }
+    footer a { color: var(--accent); }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .view-layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════ NAVBAR ═══════════════ -->
+  <nav>
+    <a class="nav-logo" href="index.html">Shik<span>sha</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="notes.html">Notes</a></li>
+      <li><a href="mynotes.html">My Notes</a></li>
+      <li><span id="nav-user"></span></li>
+      <li><a href="login.html" id="nav-auth" class="btn">Login</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </nav>
+
+  <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+  <div id="page-content"></div>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <footer>
+    © 2024 Shiksha · <a href="notes.html">Browse Notes</a> · <a href="mynotes.html">My Notes</a>
+  </footer>
+
+  <!-- ═══════════════ SCRIPTS ═══════════════ -->
+  <script>
+    updateNavAuth();
+
+    const params  = new URLSearchParams(window.location.search);
+    const noteId  = params.get('id');
+    const user    = getUser();
+    const content = document.getElementById('page-content');
+
+    /* ── Guard: must be logged in ── */
+    if (!user) {
+      content.innerHTML = `
+        <div style="text-align:center;padding:80px 24px">
+          <div style="font-size:3rem;margin-bottom:16px">🔐</div>
+          <h2 style="font-size:1.5rem;margin-bottom:12px">Login Required</h2>
+          <p style="color:#64748b;margin-bottom:24px">Please log in to view notes.</p>
+          <a href="login.html" style="display:inline-block;padding:12px 32px;background:#4f46e5;color:#fff;border-radius:10px;font-weight:700;text-decoration:none">Go to Login</a>
+        </div>`;
+    } else {
+      const note = NOTES.find(n => n.id === noteId);
+
+      if (!note) {
+        content.innerHTML = `
+          <div style="text-align:center;padding:80px 24px">
+            <div style="font-size:3rem;margin-bottom:16px">❌</div>
+            <h2 style="font-size:1.5rem;margin-bottom:12px">Note Not Found</h2>
+            <a href="notes.html" style="display:inline-block;padding:12px 32px;background:#4f46e5;color:#fff;border-radius:10px;font-weight:700;text-decoration:none">Browse Notes</a>
+          </div>`;
+      } else {
+        const purchased = hasPurchased(noteId);
+
+        // Build the page regardless; blur overlay will hide content if not purchased
+        content.innerHTML = `
+          <div class="view-layout">
+            <!-- Notes Content (left) -->
+            <div>
+              <div class="content-card" id="notes-container">
+                <div class="content-header">
+                  <span class="badge">${note.subject}</span>
+                  <h1>${note.title}</h1>
+                </div>
+                <div class="notes-body" id="notes-body">
+                  ${note.content}
+                </div>
+
+                <!-- Blur overlay (shown if not purchased) -->
+                <div class="blur-overlay ${purchased ? 'hidden' : ''}" id="blur-overlay">
+                  <div class="lock-icon">🔒</div>
+                  <h2>Purchase to Unlock</h2>
+                  <p>Buy these notes to get full, unblurred access to all content forever.</p>
+                  <button class="unlock-btn" onclick="goBuy('${note.id}')">
+                    🛒 Buy for ₹${note.price}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sidebar (right) -->
+            <div class="sidebar">
+              <div class="sidebar-card">
+                <h4>You are reading</h4>
+                <h3>${note.title}</h3>
+                <p>${note.preview}</p>
+                <a class="back-btn" href="mynotes.html">← My Notes</a>
+              </div>
+              ${purchased ? `
+              <div class="sidebar-card">
+                <h4>Your account</h4>
+                <p style="font-size:.9rem;color:#64748b">Logged in as:<br/><strong style="color:#1e293b">${user.name}</strong></p>
+              </div>` : ''}
+              <div class="anti-piracy">
+                <strong>⚠️ Anti-Piracy Notice</strong>
+                This content is watermarked with your account information. Sharing or redistribution is strictly prohibited and will result in account suspension.
+              </div>
+            </div>
+          </div>`;
+
+        /* ── Apply anti-piracy if purchased ── */
+        if (purchased) {
+          disableRightClick();
+          disableTextSelection();
+          injectWatermarks(user);
+        }
+      }
+    }
+
+    function goBuy(id) {
+      window.location.href = 'buy.html?id=' + id;
+    }
+
+    /**
+     * Inject multiple repeating watermark elements across the page
+     * so that screen-captured content is visibly marked.
+     */
+    function injectWatermarks(user) {
+      const text = user.name + ' · ' + user.email + ' · Shiksha';
+      // Create a grid of watermarks across the viewport
+      const positions = [
+        { top: '15%', left: '10%' },
+        { top: '15%', left: '60%' },
+        { top: '35%', left: '30%' },
+        { top: '55%', left: '5%'  },
+        { top: '55%', left: '55%' },
+        { top: '75%', left: '20%' },
+        { top: '75%', left: '70%' },
+        { top: '90%', left: '40%' },
+      ];
+      positions.forEach(pos => {
+        const wm = document.createElement('div');
+        wm.className = 'watermark';
+        wm.textContent = text;
+        wm.style.top  = pos.top;
+        wm.style.left = pos.left;
+        wm.style.transform = 'translate(-50%, -50%) rotate(-35deg)';
+        document.body.appendChild(wm);
+      });
+    }
+
+    document.getElementById('hamburger').addEventListener('click', () => {
+      // hamburger toggle (mobile); nav-links hidden via CSS
+    });
+  </script>
+</body>
+</html>

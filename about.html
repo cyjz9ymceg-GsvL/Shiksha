@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — Shiksha</title>
+  <script src="script.js"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --primary: #4f46e5;
+      --primary-d: #3730a3;
+      --accent: #f59e0b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(79, 70, 229, .12);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* ── Navbar ─────────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #fff;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, .08);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .nav-logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .nav-logo span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: .95rem;
+      transition: background .2s;
+    }
+
+    .nav-links a:hover {
+      background: #ede9fe;
+      color: var(--primary);
+    }
+
+    .nav-links a.btn {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .nav-links a.btn:hover {
+      background: var(--primary-d);
+    }
+
+    #nav-user {
+      font-size: .85rem;
+      color: var(--muted);
+      padding: 0 8px;
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 6px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+    }
+
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      background: #fff;
+      padding: 12px 24px 20px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .mobile-menu.open {
+      display: flex;
+    }
+
+    .mobile-menu a {
+      padding: 12px 4px;
+      font-weight: 500;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    /* ── Page Header ─────────────────────────────────────── */
+    .page-header {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      padding: 64px 24px;
+      text-align: center;
+    }
+
+    .page-header h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .page-header p {
+      font-size: 1.1rem;
+      opacity: .9;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* ── Section ─────────────────────────────────────────── */
+    .section {
+      padding: 64px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 48px;
+    }
+
+    /* ── Mission ─────────────────────────────────────────── */
+    .mission-box {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 16px;
+      padding: 48px 36px;
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .mission-box h2 {
+      font-size: 1.8rem;
+      margin-bottom: 16px;
+    }
+
+    .mission-box p {
+      font-size: 1.1rem;
+      opacity: .9;
+      line-height: 1.8;
+    }
+
+    /* ── Story ───────────────────────────────────────────── */
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .story-text h2 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .story-text p {
+      color: var(--muted);
+      margin-bottom: 16px;
+      line-height: 1.8;
+    }
+
+    .story-img {
+      background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+      border-radius: 16px;
+      padding: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 6rem;
+      text-align: center;
+    }
+
+    /* ── Values ──────────────────────────────────────────── */
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+    }
+
+    .value-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .value-icon {
+      font-size: 2.5rem;
+      margin-bottom: 16px;
+    }
+
+    .value-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+
+    .value-card p {
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    /* ── Team ────────────────────────────────────────────── */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 24px;
+    }
+
+    .team-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 32px 20px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      transition: transform .25s;
+    }
+
+    .team-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .team-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #7c3aed);
+      color: #fff;
+      font-size: 2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+
+    .team-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .team-card span {
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    /* ── Stats ───────────────────────────────────────────── */
+    .stats-bar {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      border-radius: 16px;
+      padding: 48px 32px;
+      color: #fff;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 32px;
+      text-align: center;
+    }
+
+    .stats-bar strong {
+      display: block;
+      font-size: 2.5rem;
+      font-weight: 800;
+    }
+
+    .stats-bar span {
+      font-size: .9rem;
+      opacity: .85;
+    }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    footer {
+      background: #1e293b;
+      color: #94a3b8;
+      padding: 48px 24px 24px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 32px;
+      max-width: 1100px;
+      margin: 0 auto 32px;
+    }
+
+    .footer-col h4 {
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .footer-col p,
+    .footer-col a {
+      display: block;
+      margin-bottom: 10px;
+      font-size: .9rem;
+      transition: color .2s;
+    }
+
+    .footer-col a:hover {
+      color: #fff;
+    }
+
+    .footer-logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .footer-logo span {
+      color: var(--accent);
+    }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 24px;
+      border-top: 1px solid #334155;
+      font-size: .85rem;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+
+      .story-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .story-img {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══════════════ NAVBAR ═══════════════ -->
+  <nav>
+    <a class="nav-logo" href="index.html">Shik<span>sha</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="notes.html">Notes</a></li>
+      <li><a href="mynotes.html">My Notes</a></li>
+      <li><span id="nav-user"></span></li>
+      <li><a href="login.html" id="nav-auth" class="btn">Login</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="index.html">🏠 Home</a>
+    <a href="about.html">ℹ️ About</a>
+    <a href="notes.html">📚 Notes</a>
+    <a href="mynotes.html">🗂️ My Notes</a>
+    <a href="login.html" id="mobile-auth">🔐 Login</a>
+  </div>
+
+  <!-- ═══════════════ PAGE HEADER ═══════════════ -->
+  <section class="page-header">
+    <h1>About Shiksha</h1>
+    <p>We're on a mission to make quality education accessible and affordable for every student in India.</p>
+  </section>
+
+  <!-- ═══════════════ MISSION ═══════════════ -->
+  <div class="section">
+    <div class="mission-box">
+      <h2>Our Mission</h2>
+      <p>
+        Shiksha was founded with a simple belief — every student deserves access to high-quality
+        study material, regardless of their location or financial background. We create expertly
+        crafted notes that make learning easier, faster, and more enjoyable.
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════════ OUR STORY ═══════════════ -->
+  <div style="background: #f1f5f9; padding: 1px 0;">
+    <div class="section">
+      <div class="story-grid">
+        <div class="story-text">
+          <h2>Our Story</h2>
+          <p>
+            Shiksha started in 2021 when a group of IIT graduates noticed that students in Tier-2
+            and Tier-3 cities lacked access to the same quality study resources as metro students.
+          </p>
+          <p>
+            We spent months interviewing students, teachers, and parents to understand what
+            was missing. The answer was clear — well-structured, exam-focused notes at a price
+            every student could afford.
+          </p>
+          <p>
+            Today, Shiksha serves over 10,000 students across India, with notes covering
+            Class 9 through 12 for all major subjects. Our team of 50+ educators continues
+            to create and update content every semester.
+          </p>
+        </div>
+        <div class="story-img">📚</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ VALUES ═══════════════ -->
+  <div class="section">
+    <h2 class="section-title">Our Values</h2>
+    <p class="section-sub">The principles that guide everything we do</p>
+    <div class="values-grid">
+      <div class="value-card">
+        <div class="value-icon">🎓</div>
+        <h3>Quality First</h3>
+        <p>Every note is reviewed by subject experts and verified against the latest curriculum.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon">💚</div>
+        <h3>Accessibility</h3>
+        <p>We keep prices low so that every student can access the materials they need.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon">🛡️</div>
+        <h3>Trust & Integrity</h3>
+        <p>We are transparent about our content, pricing, and policies. No hidden fees.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon">🚀</div>
+        <h3>Continuous Learning</h3>
+        <p>We update our notes every semester to keep up with syllabus and exam changes.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ STATS ═══════════════ -->
+  <div style="padding: 0 24px; max-width: 1100px; margin: 0 auto 64px;">
+    <div class="stats-bar">
+      <div><strong>10,000+</strong><span>Students Helped</span></div>
+      <div><strong>50+</strong><span>Notes Available</span></div>
+      <div><strong>8</strong><span>Subjects Covered</span></div>
+      <div><strong>4.9★</strong><span>Average Rating</span></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ TEAM ═══════════════ -->
+  <div style="background: #f1f5f9; padding: 1px 0;">
+    <div class="section">
+      <h2 class="section-title">Meet the Team</h2>
+      <p class="section-sub">Passionate educators building the future of learning</p>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar">SD</div>
+          <h3>Sudip Deb</h3>
+          <span>Founder & CEO</span>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">--</div>
+          <h3>-- --</h3>
+          <span>Head of Curriculum</span>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">--</div>
+          <h3>-- --</h3>
+          <span>Lead Developer</span>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">--</div>
+          <h3>-- --</h3>
+          <span>Content Lead</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ DEVELOPER ═══════════════ -->
+  <div style="background: #f1f5f9; padding: 1px 0;">
+    <div class="section">
+      <h2 class="section-title">Website Developer</h2>
+      <p class="section-sub">Passionate educators building the future of learning</p>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar">KC</div>
+          <h3>Kaushik Chakraborty</h3>
+          <span>Full Stuck Developer</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-logo">Shik<span>sha</span></div>
+        <p>Empowering students across India with quality, affordable study notes.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="about.html">About Us</a>
+        <a href="notes.html">Browse Notes</a>
+        <a href="mynotes.html">My Notes</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p>📧 shiksha.edu.in@gmail.com</p>
+        <p>📞 +91 98765 43210</p>
+        <p>🏠 Biswanath Chariali, Assam, India - 784176</p>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Shiksha. Made with ❤️ for students across India.</div>
+  </footer>
+
+  <script>
+    updateNavAuth();
+    document.getElementById('hamburger').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('open');
+    });
+  </script>
+</body>
+
+</html>

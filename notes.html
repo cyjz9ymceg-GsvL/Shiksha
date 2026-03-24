@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browse Notes — Shiksha</title>
+  <script src="script.js"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --primary: #4f46e5;
+      --primary-d: #3730a3;
+      --accent: #f59e0b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(79, 70, 229, .12);
+      --green: #22c55e;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* ── Navbar ─────────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #fff;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, .08);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .nav-logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .nav-logo span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: .95rem;
+      transition: background .2s;
+    }
+
+    .nav-links a:hover {
+      background: #ede9fe;
+      color: var(--primary);
+    }
+
+    .nav-links a.btn {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .nav-links a.btn:hover {
+      background: var(--primary-d);
+    }
+
+    #nav-user {
+      font-size: .85rem;
+      color: var(--muted);
+      padding: 0 8px;
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 6px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+    }
+
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      background: #fff;
+      padding: 12px 24px 20px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .mobile-menu.open {
+      display: flex;
+    }
+
+    .mobile-menu a {
+      padding: 12px 4px;
+      font-weight: 500;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    /* ── Page Header ─────────────────────────────────────── */
+    .page-header {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      padding: 56px 24px;
+      text-align: center;
+    }
+
+    .page-header h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .page-header p {
+      opacity: .9;
+      font-size: 1.05rem;
+    }
+
+    /* ── Filter Bar ──────────────────────────────────────── */
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 28px 24px;
+    }
+
+    .filter-btn {
+      padding: 9px 20px;
+      border-radius: 999px;
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all .2s;
+      font-family: inherit;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Search bar */
+    .search-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 0 24px 24px;
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 480px;
+      padding: 12px 20px;
+      border: 2px solid #e2e8f0;
+      border-radius: 999px;
+      font-size: 1rem;
+      outline: none;
+      font-family: inherit;
+      transition: border-color .2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* ── Notes Grid ──────────────────────────────────────── */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px 64px;
+    }
+
+    /* ── Note Card ───────────────────────────────────────── */
+    .note-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform .25s, box-shadow .25s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .note-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 36px rgba(79, 70, 229, .18);
+    }
+
+    /* Card top colour band */
+    .card-band {
+      height: 8px;
+      background: linear-gradient(90deg, var(--primary), #7c3aed);
+    }
+
+    .card-band.math {
+      background: linear-gradient(90deg, #4f46e5, #7c3aed);
+    }
+
+    .card-band.sci {
+      background: linear-gradient(90deg, #059669, #10b981);
+    }
+
+    .card-band.hist {
+      background: linear-gradient(90deg, #d97706, #f59e0b);
+    }
+
+    .card-band.eng {
+      background: linear-gradient(90deg, #db2777, #ec4899);
+    }
+
+    .card-band.comp {
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+    }
+
+    .card-band.phys {
+      background: linear-gradient(90deg, #7c3aed, #a78bfa);
+    }
+
+    .card-body {
+      padding: 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-subject {
+      display: inline-block;
+      background: #ede9fe;
+      color: var(--primary);
+      font-size: .75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .card-preview {
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .card-price {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .card-price small {
+      font-size: .8rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    /* Buy / Purchased button */
+    .buy-btn {
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: .9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      transition: background .2s, transform .15s;
+    }
+
+    .buy-btn.buy {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .buy-btn.buy:hover {
+      background: var(--primary-d);
+      transform: translateY(-1px);
+    }
+
+    .buy-btn.purchased {
+      background: #dcfce7;
+      color: #166534;
+      cursor: default;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 64px 24px;
+      grid-column: 1/-1;
+      color: var(--muted);
+    }
+
+    .empty-state div {
+      font-size: 3rem;
+      margin-bottom: 16px;
+    }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    footer {
+      background: #1e293b;
+      color: #94a3b8;
+      padding: 48px 24px 24px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 32px;
+      max-width: 1100px;
+      margin: 0 auto 32px;
+    }
+
+    .footer-col h4 {
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .footer-col p,
+    .footer-col a {
+      display: block;
+      margin-bottom: 10px;
+      font-size: .9rem;
+    }
+
+    .footer-col a:hover {
+      color: #fff;
+    }
+
+    .footer-logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .footer-logo span {
+      color: var(--accent);
+    }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 24px;
+      border-top: 1px solid #334155;
+      font-size: .85rem;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+
+      .notes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══════════════ NAVBAR ═══════════════ -->
+  <nav>
+    <a class="nav-logo" href="index.html">Shik<span>sha</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="notes.html">Notes</a></li>
+      <li><a href="mynotes.html">My Notes</a></li>
+      <li><span id="nav-user"></span></li>
+      <li><a href="login.html" id="nav-auth" class="btn">Login</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="index.html">🏠 Home</a>
+    <a href="about.html">ℹ️ About</a>
+    <a href="notes.html">📚 Notes</a>
+    <a href="mynotes.html">🗂️ My Notes</a>
+    <a href="login.html" id="mobile-auth">🔐 Login</a>
+  </div>
+
+  <!-- ═══════════════ PAGE HEADER ═══════════════ -->
+  <section class="page-header">
+    <h1>📚 Browse All Notes</h1>
+    <p>Expert-crafted study material for every subject. Buy once, access forever.</p>
+  </section>
+
+  <!-- ═══════════════ FILTERS ═══════════════ -->
+  <div class="search-wrap">
+    <input class="search-input" type="text" id="search-box" placeholder="🔍 Search notes by title or subject..."
+      oninput="renderNotes()" />
+  </div>
+  <div class="filter-bar" id="filter-bar">
+    <button class="filter-btn active" onclick="setFilter('All', this)">All</button>
+    <button class="filter-btn" onclick="setFilter('Math', this)">➕ Math</button>
+    <button class="filter-btn" onclick="setFilter('Science', this)">🔬 Science</button>
+    <button class="filter-btn" onclick="setFilter('History', this)">🏛️ History</button>
+    <button class="filter-btn" onclick="setFilter('English', this)">📖 English</button>
+    <button class="filter-btn" onclick="setFilter('Computer', this)">💻 Computer</button>
+    <button class="filter-btn" onclick="setFilter('Physics', this)">⚡ Physics</button>
+  </div>
+
+  <!-- ═══════════════ NOTES GRID ═══════════════ -->
+  <div class="notes-grid" id="notes-grid">
+    <!-- Cards injected by JavaScript -->
+  </div>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-logo">Shik<span>sha</span></div>
+        <p>Empowering students across India.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="notes.html">Browse Notes</a>
+        <a href="mynotes.html">My Notes</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p>📧 support@shiksha.edu.in</p>
+        <p>📞 +91 98765 43210</p>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2024 Shiksha. Made with ❤️ for students.</div>
+  </footer>
+
+  <!-- ═══════════════ SCRIPTS ═══════════════ -->
+  <script>
+    // Map subject names to CSS band classes
+    const BAND_MAP = {
+      'Math': 'math', 'Science': 'sci', 'History': 'hist',
+      'English': 'eng', 'Computer': 'comp', 'Physics': 'phys'
+    };
+
+    let activeFilter = 'All'; // currently selected filter
+
+    function setFilter(subject, btn) {
+      activeFilter = subject;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderNotes();
+    }
+
+    function renderNotes() {
+      const grid = document.getElementById('notes-grid');
+      const query = document.getElementById('search-box').value.toLowerCase();
+      const purchases = getPurchases();
+
+      // Filter notes by subject and search query
+      const filtered = NOTES.filter(n => {
+        const matchSubject = activeFilter === 'All' ||
+          n.subject.toLowerCase().includes(activeFilter.toLowerCase());
+        const matchQuery = query === '' ||
+          n.title.toLowerCase().includes(query) ||
+          n.subject.toLowerCase().includes(query) ||
+          n.preview.toLowerCase().includes(query);
+        return matchSubject && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div>🔍</div>
+            <p>No notes found matching your search. Try a different keyword or filter.</p>
+          </div>`;
+        return;
+      }
+
+      // Build card HTML for each note
+      grid.innerHTML = filtered.map(note => {
+        const owned = purchases.includes(note.id);
+        const bandClass = BAND_MAP[note.subject] || '';
+        return `
+          <div class="note-card">
+            <div class="card-band ${bandClass}"></div>
+            <div class="card-body">
+              <span class="card-subject">${note.subject}</span>
+              <h3 class="card-title">${note.title}</h3>
+              <p class="card-preview">${note.preview}</p>
+              <div class="card-footer">
+                <div class="card-price">
+                  ₹${note.price}
+                  <small>/lifetime</small>
+                </div>
+                ${owned
+            ? `<button class="buy-btn purchased" onclick="viewNote('${note.id}')">✅ View Notes</button>`
+            : `<button class="buy-btn buy" onclick="buyNote('${note.id}')">🛒 Buy Now</button>`
+          }
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    /* Go to buy page, encoding the note ID in URL params */
+    function buyNote(noteId) {
+      const user = getUser();
+      if (!user) {
+        // Must be logged in to purchase
+        if (confirm('You need to login to purchase notes. Go to login page?')) {
+          window.location.href = 'login.html';
+        }
+        return;
+      }
+      window.location.href = 'buy.html?id=' + noteId;
+    }
+
+    /* Go to view page for an owned note */
+    function viewNote(noteId) {
+      window.location.href = 'view.html?id=' + noteId;
+    }
+
+    // Init
+    updateNavAuth();
+    renderNotes();
+
+    document.getElementById('hamburger').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('open');
+    });
+  </script>
+</body>
+
+</html>
